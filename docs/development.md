@@ -37,7 +37,7 @@ cargo test --locked
 
 ## Иллюстрации README
 
-[tools/readme-images.py](../tools/readme-images.py) использует снимки Rune с демонстрационными данными. Положите в `shots/` файлы [example.webp](https://kotuke.ru/molvo/example.webp), [keys.webp](https://kotuke.ru/molvo/keys.webp) и [languages.webp](https://kotuke.ru/molvo/languages.webp). Из корня проекта запустите `python3 tools/readme-images.py ./shots /Applications/Molvo.app` с установленным Pillow. Микрофон не нужен. Светлый и тёмный варианты отличаются фоном, сами окна Молво всегда тёмные.
+[tools/readme-images.py](../tools/readme-images.py) использует снимки Rune с демонстрационными данными. Положите в `shots/` файлы [example.webp](https://kotuke.ru/molvo/example.webp), [keys.webp](https://kotuke.ru/molvo/keys.webp) и [languages.webp](https://kotuke.ru/molvo/languages.webp). Из корня проекта запустите `python3 tools/readme-images.py ./shots /Applications/Molvo.app` с установленным Pillow. Микрофон не нужен. Для основных снимков используйте светлую тему Молво. В README от темы GitHub зависит только фон, сами окна остаются светлыми.
 
 Картинка для ссылок на репозиторий — [social.png](images/social.png) (1280 × 640). Её загружают отдельно в GitHub → Settings → General → Social preview.
 

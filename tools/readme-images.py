@@ -53,26 +53,27 @@ def render(shots, app):
     logo = Image.open(icon).convert('RGBA')
     logo.info.clear()
     logo.save(icon, optimize=True)
+    # Скриншоты остаются светлыми и на тёмном фоне GitHub.
     live, keys, languages = [Image.open(shots / f'{name}.webp').convert('RGBA')
                              for name in ('example', 'keys', 'languages')]
     for theme in THEMES:
         hero = background(theme, (1280, 480))
         place(hero, live, (640, 232), 1060, theme)
         hero.convert('RGB').save(OUT / f'hero-{theme}.webp', quality=96, method=6)
-        settings = background(theme, (1600, 1024))
-        place(settings, keys, (424, 506), 680, theme)
-        place(settings, languages, (1176, 506), 680, theme)
+        settings = background(theme, (1600, 1176))
+        place(settings, keys, (424, 580), 680, theme)
+        place(settings, languages, (1176, 580), 680, theme)
         settings.convert('RGB').save(OUT / f'settings-{theme}.webp', quality=94, method=6)
 
-    social = background('dark', (1280, 640))
+    social = background('light', (1280, 640))
     social.alpha_composite(logo.resize((148, 148)), (118, 65))
     draw = ImageDraw.Draw(social)
     for text, size, weight, baseline in [('Молво', 72, 'Bold', 137),
                                          ('Голосовой ввод на Mac без интернета', 38, 'Medium', 196)]:
         font = ImageFont.truetype('/System/Library/Fonts/SFNS.ttf', size)
         font.set_variation_by_name(weight)
-        draw.text((282, baseline), text, font=font, fill='white', anchor='ls')
-    place(social, live, (640, 408), 1016, 'dark')
+        draw.text((282, baseline), text, font=font, fill='#281b20', anchor='ls')
+    place(social, live, (640, 408), 1016, 'light')
     social.convert('RGB').save(OUT / 'social.png', optimize=True)
 
 
