@@ -16,8 +16,6 @@
 ![Подписано Developer ID и заверено Apple](https://img.shields.io/badge/Developer_ID-signed_%26_notarized-555?logo=apple)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-На снимках — светлая тема следующей версии.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
   <img src="docs/images/hero-light.webp" alt="Молво распознаёт сообщение о встрече в парке. Серым показаны слова, которые модель ещё уточняет.">
