@@ -2,7 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH" MACOSX_DEPLOYMENT_TARGET=14.0
-app=dist/Molvo.app
+# Закрепляем команду, а не конкретный сертификат: при продлении меняется отпечаток.
+team=88VB25X5UW
+bundle_id=io.kotuke.molvi
+if [[ $(/usr/bin/plutil -extract CFBundleIdentifier raw -o - Info.plist) != "$bundle_id" ]]; then
+    echo "Изменён идентификатор Молво: macOS не узнает приложение." >&2
+    exit 1
+fi
+identity=$(/usr/bin/security find-identity -v -p codesigning | /usr/bin/awk -v team="$team" '
+    /"Developer ID Application: / && index($0, "(" team ")\"") {print $2}' | sort -u)
+if [[ ! $identity =~ ^[0-9A-Fa-f]{40}$ ]]; then
+    echo "Нужен ровно один действующий Developer ID Application команды $team с закрытым ключом в Keychain." >&2
+    exit 1
+fi
 icon=${APP_ICON:-Echo}
 menu=${MENU_ICON:-Echo}
 for name in "$icon" "$menu"; do
@@ -12,8 +24,16 @@ for name in "$icon" "$menu"; do
     esac
 done
 cargo build --release --locked
-stage=$(mktemp -d "$PWD/target/brand.XXXXXX")
-trap 'rm -rf "$stage"' EXIT
+mkdir -p dist
+stage=$(mktemp -d "$PWD/dist/.bundle.XXXXXX")
+app="$stage/Molvo.app"
+cleanup() {
+    if [[ -d "$stage/previous.app" && ! -e dist/Molvo.app ]]; then
+        mv "$stage/previous.app" dist/Molvo.app || return 1
+    fi
+    rm -rf "$stage"
+}
+trap cleanup EXIT
 # Имя ресурса в Info.plist остаётся одним и тем же для любой композиции.
 cp -R "brand/$icon/$icon.icon" "$stage/Molvo.icon"
 mkdir "$stage/compiled"
@@ -30,5 +50,13 @@ cp vendor/Rune-* "$resources/Licenses/"
 cp vendor/tinyasr/LICENSE "$resources/Licenses/TinyASR.txt"
 cp icons/LICENSE "$resources/Licenses/Lucide.txt"
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - --timestamp=none "$app"
-codesign --verify --strict "$app"
+# Системное правило идентификации Developer ID сохраняется между сборками.
+/usr/bin/codesign --force --sign "$identity" --timestamp "$app"
+requirement="identifier \"$bundle_id\" and anchor apple generic and certificate leaf[subject.OU] = \"$team\" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
+/usr/bin/codesign --verify --strict -R="$requirement" "$app"
+
+# Публикуем результат только после успешной подписи и проверки.
+if [[ -e dist/Molvo.app ]]; then
+    mv dist/Molvo.app "$stage/previous.app"
+fi
+mv "$app" dist/Molvo.app
