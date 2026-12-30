@@ -5,7 +5,7 @@ use rune::{
 };
 use rune_kit::{
     Button, ButtonVariant as B, ControlSize, IconButton, IconButtonVariant as I, Keybind, Kit,
-    Progress, Switch, glyphs,
+    Progress, SegmentedControl, Switch, glyphs,
 };
 
 type Scene = (&'static str, fn(&mut State));
@@ -142,7 +142,13 @@ fn tool(
         .on_press(press)
 }
 fn caps(key: &platform::Shortcut, k: &Kit) -> El {
-    Keybind::new(&key.keycaps()).keep_case().build(k)
+    let binding = Keybind::new(&key.keycaps()).keep_case();
+    // Длинное сочетание показываем целиком на одной плашке, не сдвигая стрелку.
+    if binding.measure_width(k) > 180. {
+        Keybind::new(&[key.label()]).keep_case().build(k)
+    } else {
+        binding.build(k)
+    }
 }
 impl Ui {
     fn body(&self, value: impl Into<String>) -> El {
@@ -240,6 +246,23 @@ impl Ui {
             .gap(S2)
             .child(self.body(title))
             .child(control)
+    }
+    fn theme(&self, s: &State) -> El {
+        const THEMES: [Theme; 3] = [Theme::System, Theme::Light, Theme::Dark];
+        let selected = THEMES.iter().position(|theme| *theme == s.config.theme);
+        let picker = SegmentedControl::new(&["Системная", "Светлая", "Тёмная"], selected)
+            .label("Тема")
+            .key("theme")
+            .segment_key(0, "theme-system")
+            .segment_key(1, "theme-light")
+            .segment_key(2, "theme-dark")
+            .fit()
+            .on_pick(|s: &mut State, index, tx| {
+                s.config.theme = THEMES[index];
+                tx.set_color_scheme(s.config.theme.scheme());
+                s.save();
+            });
+        self.line("Тема", picker.build(&self.k))
     }
     fn position(&self, s: &State) -> El {
         let k = &self.k;
@@ -473,7 +496,7 @@ impl Ui {
         }
         body = body
             .child(self.section("Диктовка", items))
-            .child(self.section("Приложение", [self.position(s), start]));
+            .child(self.section("Приложение", [self.theme(s), self.position(s), start]));
         let head = row()
             .w_full()
             .h(40.)
@@ -917,8 +940,12 @@ fn stack(s: &State, card: El, controls: El) -> El {
     }
 }
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let mut k = Kit::neutral(true);
-    if matches!(s.page, Page::Live | Page::Result) {
+    let dark = s.config.theme.scheme().is_dark(cx.env().system_dark);
+    let mut k = Kit::neutral(dark);
+    if !dark {
+        // В светлой палитре Rune дорожка выключателя белая, как и сама карточка.
+        k.c.layer_04 = k.c.layer_03;
+    } else if matches!(s.page, Page::Live | Page::Result) {
         // Сохраняем контраст подсказок и предварительного текста над светлым фоном.
         k.c.text_muted = k.c.text_muted.mix(k.c.text_base, 0.12);
     }
