@@ -23,6 +23,8 @@ for name in "$icon" "$menu"; do
         *) echo "Неизвестная иконка: $name" >&2; exit 1 ;;
     esac
 done
+# Паники зависимостей содержат пути к исходникам из домашнего каталога.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/build"
 cargo build --release --locked
 mkdir -p dist
 stage=$(mktemp -d "$PWD/dist/.bundle.XXXXXX")
@@ -49,9 +51,11 @@ cp "brand/$menu/${menu}Template.pdf" "$resources/MolvoTemplate.pdf"
 cp vendor/Rune-* "$resources/Licenses/"
 cp vendor/tinyasr/LICENSE "$resources/Licenses/TinyASR.txt"
 cp icons/LICENSE "$resources/Licenses/Lucide.txt"
+python3 tools/notices.py > "$resources/Licenses/Dependencies.txt"
 plutil -lint "$app/Contents/Info.plist"
 # Системное правило идентификации Developer ID сохраняется между сборками.
-/usr/bin/codesign --force --sign "$identity" --timestamp "$app"
+/usr/bin/codesign --force --sign "$identity" --timestamp --options runtime \
+    --entitlements Molvo.entitlements "$app"
 requirement="identifier \"$bundle_id\" and anchor apple generic and certificate leaf[subject.OU] = \"$team\" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
 /usr/bin/codesign --verify --strict -R="$requirement" "$app"
 
