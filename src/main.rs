@@ -18,12 +18,31 @@ use std::{
 };
 
 static APP: OnceLock<AppHandle<State>> = OnceLock::new();
-const PREFS: (f32, f32) = (496., 480.);
+const PREFS: (f32, f32) = (432., 522.);
 const LIVE: (f32, f32) = (548., geometry::MIN_HEIGHT);
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum Theme {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+impl Theme {
+    fn scheme(self) -> rune::ColorScheme {
+        match self {
+            Self::System => rune::ColorScheme::System,
+            Self::Light => rune::ColorScheme::Light,
+            Self::Dark => rune::ColorScheme::Dark,
+        }
+    }
+}
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(default)]
 struct Config {
+    theme: Theme,
     lang: String,
     mic: String,
     key: platform::Shortcut,
@@ -35,6 +54,7 @@ struct Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
+            theme: Theme::System,
             lang: "ru".into(),
             mic: String::new(),
             key: Default::default(),
@@ -96,8 +116,8 @@ impl Page {
         match self {
             Self::Live | Self::Result => LIVE,
             Self::Permission => (450., 198.),
-            Self::Languages => (496., 580.),
-            Self::Delete(_) => (496., 262.),
+            Self::Languages => (PREFS.0, 580.),
+            Self::Delete(_) => (PREFS.0, 262.),
             _ => PREFS,
         }
     }
@@ -745,9 +765,9 @@ fn main() -> anyhow::Result<()> {
                 .shadow(true)
         });
     let app = App::new(spec)
+        .color_scheme(state.config.theme.scheme())
         .with_state(state)
         .accessory()
-        .color_scheme(rune::ColorScheme::Dark)
         .window_options(options)
         .on_reopen(|s, _, tx| {
             if s.page == Page::Hidden {
@@ -811,9 +831,15 @@ mod tests {
     use rune::{Env, Runtime};
     #[test]
     fn dictation_blurs_only_the_two_tinted_surfaces() {
+        for dark in [true, false] {
+            check_dictation_surfaces(dark);
+        }
+    }
+    fn check_dictation_surfaces(dark: bool) {
         let mut s = State::new();
+        s.config = Config::default();
         s.committed = "Привет!".into();
-        let mut rt = Runtime::new(s, ui::view, LIVE, Env::new(true, 2.));
+        let mut rt = Runtime::new(s, ui::view, LIVE, Env::new(dark, 2.));
         for (page, position, height, card_y, controls_y) in [
             (Page::Live, 4, 116., 0., 74.),
             (Page::Live, 4, 350., 0., 308.),
@@ -839,7 +865,10 @@ mod tests {
                     .find(|n| n.path.ends_with(&format!("/{key}/tint")))
                     .unwrap();
                 assert_eq!(tint.rect, rect);
-                assert_eq!(tint.fill.a, 0.85);
+                assert_eq!(
+                    tint.fill,
+                    rune_kit::Kit::neutral(dark).c.bg_base.alpha(0.85)
+                );
                 assert_eq!(tint.opacity, 1.);
                 assert!(
                     materials
@@ -998,6 +1027,44 @@ mod tests {
         rt.pointer_down(x, y);
         rt.pointer_up(x, y);
         rt.frame(0.016);
+    }
+    #[test]
+    fn theme_follows_macos_until_overridden_and_saves_each_choice() {
+        let mut s = State::new();
+        s.page = Page::Settings;
+        s.trusted = true;
+        s.config = serde_json::from_str(r#"{"lang":"uk","auto_insert":false}"#).unwrap();
+        assert_eq!(s.config.theme, Theme::System);
+        let (save, saved) = mpsc::channel();
+        s.write = Some(save);
+        let mut rt = Runtime::new(s, ui::view, PREFS, Env::new(true, 2.));
+        let background = |rt: &mut Runtime<State>| {
+            rt.frame(0.016);
+            rt.settle_all();
+            rt.frame(0.016);
+            rt.elements()[0].fill
+        };
+        let dark = background(&mut rt);
+        rt.set_system_dark(false);
+        let light = background(&mut rt);
+        assert_ne!(dark, light);
+        for (key, theme, expected, system_dark) in [
+            ("theme-dark", Theme::Dark, dark, false),
+            ("theme-light", Theme::Light, light, true),
+            ("theme-system", Theme::System, dark, true),
+        ] {
+            click(&mut rt, key);
+            assert_eq!(background(&mut rt), expected);
+            rt.set_system_dark(system_dark);
+            assert_eq!(background(&mut rt), expected);
+            let json = serde_json::to_vec(&saved.try_recv().unwrap()).unwrap();
+            let restored: Config = serde_json::from_slice(&json).unwrap();
+            assert_eq!(restored.theme, theme);
+            assert_eq!(restored.lang, "uk");
+            assert!(!restored.auto_insert);
+        }
+        rt.set_system_dark(false);
+        assert_eq!(background(&mut rt), light);
     }
     #[test]
     fn settings_controls_change_only_the_chosen_preference() {
