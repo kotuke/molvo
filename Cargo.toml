@@ -1,0 +1,25 @@
+[package]
+name = "molvo"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "c9a780a851217699f86df478caa093a58716017d" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "c9a780a851217699f86df478caa093a58716017d", default-features = false }
+tinyasr = { path = "vendor/tinyasr" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+sha2 = "0.10"
+cpal = "0.15.3"
+
+[build-dependencies]
+cc = "1"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.tinyasr]
+opt-level = 3
