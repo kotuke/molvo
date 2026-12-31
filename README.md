@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" height="128" alt="Иконка Молво">
+<img src="docs/images/icon.png" width="160" height="160" alt="Иконка Молво">
 
 # Молво
 
