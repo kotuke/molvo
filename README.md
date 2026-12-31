@@ -4,22 +4,21 @@
 
 # Молво
 
-**Диктуйте текст на Mac без интернета.**<br>
-Нажмите клавишу, говорите в своём темпе и нажмите ещё раз.<br>
-Молво вставит текст туда, где вы начали диктовку.
+**Голосовой ввод на Mac без интернета.**<br>
+Распознаёт речь на 94 языках и вставляет текст в исходное поле.
 
-**[Скачать для macOS ↓ (Molvo.zip)](https://github.com/kotuke/molvo/releases/latest/download/Molvo.zip)** · [Все выпуски](https://github.com/kotuke/molvo/releases) · [Сайт](https://kotuke.ru/molvo/) · [English](https://kotuke.ru/molvo/en/)
-
-[![Последний выпуск](https://img.shields.io/github/v/release/kotuke/molvo?label=release&color=bd4028)](https://github.com/kotuke/molvo/releases/latest)
-![macOS 14 и новее, Apple Silicon](https://img.shields.io/badge/macOS_14%2B-Apple_silicon-black?logo=apple)
-![TinyASR, 94 языка](https://img.shields.io/badge/TinyASR-94_languages-c35228)
-![Подписано Developer ID и заверено Apple](https://img.shields.io/badge/Developer_ID-signed_%26_notarized-555?logo=apple)
-[![Лицензия MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Выпуск](https://img.shields.io/github/v/release/kotuke/molvo?label=%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA&color=bd4028)](https://github.com/kotuke/molvo/releases/latest)
+![macOS 14 и новее, Apple Silicon](https://img.shields.io/badge/macOS_14%2B-Apple_Silicon-black?logo=apple)
+![TinyASR, 94 языка](https://img.shields.io/badge/TinyASR-94_%D1%8F%D0%B7%D1%8B%D0%BA%D0%B0-c35228)
+![Подписано Developer ID и заверено Apple](https://img.shields.io/badge/Developer_ID-%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE_Apple-555?logo=apple)
+[![Лицензия MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-green)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
   <img src="docs/images/hero-light.webp" alt="Молво распознаёт сообщение о встрече в парке. Серым показаны слова, которые модель ещё уточняет.">
 </picture>
+
+[Скачать для Mac](https://github.com/kotuke/molvo/releases/latest) · [Сайт](https://kotuke.ru/molvo/) · [Вопросы и ошибки](https://github.com/kotuke/molvo/issues)
 
 </div>
 
